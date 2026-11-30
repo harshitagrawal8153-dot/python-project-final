@@ -20,10 +20,11 @@ from campusride.data.mock_data import (
 from campusride.utils.appearance import DEFAULT_APPEARANCE, sanitize_appearance
 from campusride.utils.matching import estimate_route_total_fare
 
-STATE_FILE = os.path.join(
+DEFAULT_STATE_FILE = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
     ".campusride_state.json",
 )
+STATE_FILE = os.environ.get("CAMPUSRIDE_STATE_FILE") or DEFAULT_STATE_FILE
 
 
 def compute_initials(name: str) -> str:
@@ -107,6 +108,9 @@ class AppStore:
                 "feedbackList": self.data["feedbackList"],
                 "appearance": self.data["appearance"],
             }
+            state_dir = os.path.dirname(os.path.abspath(self._state_file))
+            if state_dir:
+                os.makedirs(state_dir, exist_ok=True)
             with open(self._state_file, "w", encoding="utf-8") as f:
                 json.dump(snapshot, f, indent=2)
         except Exception:
